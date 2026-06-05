@@ -1,0 +1,2679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculus Suite</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0a0a0f;
+        --bg2: #111118;
+        --bg3: #1a1a24;
+        --bg4: #22222f;
+        --border: rgba(255, 255, 255, 0.07);
+        --border2: rgba(255, 255, 255, 0.12);
+        --text: #f0f0f5;
+        --muted: #8888aa;
+        --accent: #7c6af7;
+        --accent2: #c084fc;
+        --accent3: #38bdf8;
+        --accent4: #f472b6;
+        --accent5: #34d399;
+        --accent6: #fb923c;
+        --mono: "DM Mono", monospace;
+        --sans: "Syne", sans-serif;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(124, 106, 247, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(124, 106, 247, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 2rem;
+      }
+
+      /* HEADER */
+      .header {
+        margin-bottom: 2.5rem;
+        animation: fadeUp 0.5s ease both;
+      }
+      .header-eyebrow {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .header h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.05;
+        background: linear-gradient(
+          135deg,
+          #fff 0%,
+          var(--accent2) 60%,
+          var(--accent) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .header-sub {
+        margin-top: 0.6rem;
+        font-size: 14px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-weight: 300;
+      }
+
+      /* TABS */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 5px;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.5s 0.1s ease both;
+        flex-wrap: wrap;
+      }
+      .tab {
+        flex: 1;
+        min-width: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+      .tab:hover {
+        color: var(--text);
+        background: var(--bg3);
+      }
+      .tab.active {
+        background: var(--bg4);
+        color: var(--text);
+        box-shadow: 0 0 0 1px var(--border2);
+      }
+      .tab .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+      }
+      .tab.active .dot {
+        opacity: 1;
+      }
+      .tab:nth-child(1) .dot {
+        background: var(--accent);
+      }
+      .tab:nth-child(2) .dot {
+        background: var(--accent3);
+      }
+      .tab:nth-child(3) .dot {
+        background: var(--accent5);
+      }
+      .tab:nth-child(4) .dot {
+        background: var(--accent6);
+      }
+      .tab:nth-child(5) .dot {
+        background: var(--accent2);
+      }
+
+      /* PANELS */
+      .panel {
+        display: none;
+        animation: fadeUp 0.3s ease both;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      /* CARD */
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+      }
+      .card-title {
+        font-size: 11px;
+        font-family: var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+
+      /* STAT GRID */
+      .stat-grid {
+        display: grid;
+        gap: 10px;
+      }
+      .stat-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stat-grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .stat-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .stat {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-bottom: 6px;
+      }
+      .stat-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .stat-unit {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 4px;
+      }
+
+      /* SLIDER ROW */
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+      }
+      .slider-row label {
+        font-size: 13px;
+        color: var(--muted);
+        min-width: 160px;
+        font-family: var(--mono);
+      }
+      .slider-row input[type="range"] {
+        flex: 1;
+        accent-color: var(--accent);
+      }
+      .slider-val {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        min-width: 56px;
+        text-align: right;
+        color: var(--text);
+      }
+
+      /* FORMULA BAR */
+      .formula-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 1rem;
+      }
+      .formula-bar input[type="text"] {
+        flex: 1;
+        background: var(--bg3);
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .formula-bar input[type="text"]:focus {
+        border-color: var(--accent);
+      }
+      .formula-bar button {
+        background: var(--accent);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        color: #fff;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .formula-bar button:hover {
+        opacity: 0.85;
+      }
+
+      /* CHART WRAP */
+      .chart-wrap {
+        position: relative;
+        width: 100%;
+      }
+      .chart-wrap canvas {
+        display: block;
+      }
+
+      /* PILLS */
+      .pills {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .pill {
+        padding: 5px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-family: var(--mono);
+        cursor: pointer;
+        border: 1px solid var(--border2);
+        background: transparent;
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .pill:hover {
+        color: var(--text);
+      }
+      .pill.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* FORMULA DISPLAY */
+      .formula-display {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        line-height: 1.8;
+        margin-top: 1rem;
+      }
+      .formula-display span {
+        color: var(--accent2);
+      }
+
+      #deriv-canvas {
+        border-radius: 12px;
+        cursor: crosshair;
+      }
+
+      /* OPTIMIZATION */
+      .opt-result {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 106, 247, 0.1),
+          rgba(192, 132, 252, 0.05)
+        );
+        border: 1px solid rgba(124, 106, 247, 0.3);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.9;
+        margin-top: 1rem;
+      }
+      .opt-result .highlight {
+        color: var(--accent2);
+        font-weight: 500;
+      }
+
+      /* POPULATION CARDS */
+      .pop-mode-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+      }
+      .pop-mode-card:hover,
+      .pop-mode-card.active {
+        border-color: var(--accent);
+        background: rgba(124, 106, 247, 0.08);
+      }
+      .pop-mode-card .icon {
+        font-size: 22px;
+        margin-bottom: 6px;
+      }
+      .pop-mode-card .name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pop-mode-card .desc {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 3px;
+      }
+
+      /* ====== NEW: CONCEPT CARD ====== */
+      .concept-card {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 106, 247, 0.08),
+          rgba(56, 189, 248, 0.04)
+        );
+        border: 1px solid rgba(124, 106, 247, 0.25);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .concept-card::before {
+        content: "∫";
+        position: absolute;
+        right: 1.25rem;
+        top: 0.5rem;
+        font-size: 5rem;
+        color: rgba(124, 106, 247, 0.06);
+        font-family: var(--sans);
+        font-weight: 800;
+        pointer-events: none;
+        line-height: 1;
+      }
+      .concept-card-title {
+        font-size: 10px;
+        font-family: var(--mono);
+        letter-spacing: 0.15em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .concept-card-title::before {
+        content: "";
+        display: inline-block;
+        width: 16px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+      .concept-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .concept-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .concept-row-label {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--accent3);
+        min-width: 110px;
+        padding-top: 1px;
+        flex-shrink: 0;
+      }
+      .concept-row-val {
+        font-size: 13px;
+        font-family: var(--mono);
+        color: var(--text);
+        font-weight: 400;
+      }
+      .concept-meaning {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 1rem;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border-left: 2px solid var(--accent2);
+        border-radius: 0 8px 8px 0;
+      }
+      .concept-apps {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .concept-app-tag {
+        font-size: 11px;
+        font-family: var(--mono);
+        padding: 4px 12px;
+        border-radius: 99px;
+        background: rgba(124, 106, 247, 0.12);
+        border: 1px solid rgba(124, 106, 247, 0.2);
+        color: var(--accent2);
+        transition: all 0.15s;
+      }
+      .concept-app-tag:hover {
+        background: rgba(124, 106, 247, 0.2);
+        border-color: rgba(124, 106, 247, 0.4);
+      }
+
+      /* ====== NEW: KEY INSIGHT PANEL ====== */
+      .insight-panel {
+        background: linear-gradient(
+          135deg,
+          rgba(251, 146, 60, 0.08),
+          rgba(251, 146, 60, 0.02)
+        );
+        border: 1px solid rgba(251, 146, 60, 0.25);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .insight-icon {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .insight-label {
+        font-size: 10px;
+        font-family: var(--mono);
+        color: var(--accent6);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .insight-text {
+        font-size: 13px;
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      /* ====== NEW: GRAPH EXPLANATION ====== */
+      .graph-explain {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+        line-height: 1.7;
+        margin-top: 0.75rem;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.025);
+        border-radius: 8px;
+        border-left: 2px solid var(--accent3);
+      }
+      .graph-explain strong {
+        color: var(--accent3);
+        font-weight: 500;
+      }
+
+      /* ====== NEW: SECTION DIVIDER ====== */
+      .section-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 1.5rem 0 1.25rem;
+      }
+      .section-divider span {
+        font-size: 10px;
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .section-divider::before,
+      .section-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ====== NEW: APP CARDS GRID ====== */
+      .app-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 1.25rem;
+      }
+      .app-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        transition: all 0.2s ease;
+        cursor: default;
+      }
+      .app-card:hover {
+        border-color: var(--border2);
+        background: var(--bg3);
+        transform: translateY(-2px);
+      }
+      .app-card-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .app-card-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .app-card-desc {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+        line-height: 1.5;
+      }
+
+      /* ====== NEW: PROJECT OVERVIEW TAB ====== */
+      .overview-hero {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 106, 247, 0.12),
+          rgba(192, 132, 252, 0.06),
+          rgba(56, 189, 248, 0.04)
+        );
+        border: 1px solid rgba(124, 106, 247, 0.2);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 1.25rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .overview-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 50% 0%,
+          rgba(124, 106, 247, 0.15) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .overview-hero-label {
+        font-size: 10px;
+        font-family: var(--mono);
+        letter-spacing: 0.2em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+      }
+      .overview-hero h2 {
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.75rem;
+      }
+      .overview-hero p {
+        font-size: 14px;
+        color: var(--muted);
+        font-family: var(--mono);
+        line-height: 1.7;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .members-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 1.25rem;
+      }
+      .member-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.85rem 0.75rem;
+        text-align: center;
+        transition: all 0.2s;
+      }
+      .member-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        margin: 0 auto 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+      }
+      .member-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.3;
+      }
+
+      .concepts-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .concepts-table th {
+        text-align: left;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .concepts-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: top;
+      }
+      .concepts-table tr:last-child td {
+        border-bottom: none;
+      }
+      .concepts-table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .concepts-table .module-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .tech-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 0.75rem;
+      }
+      .tech-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-family: var(--mono);
+        color: var(--text);
+        transition: all 0.2s;
+      }
+      .tech-badge:hover {
+        border-color: var(--border2);
+        background: var(--bg4);
+      }
+      .tech-badge-icon {
+        font-size: 16px;
+      }
+
+      .module-summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 1.25rem;
+      }
+      .module-summary {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.1rem 1.25rem;
+        transition: all 0.2s;
+      }
+      .module-summary:hover {
+        border-color: var(--border2);
+        transform: translateY(-2px);
+      }
+      .module-summary-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .module-summary-icon {
+        font-size: 1.2rem;
+      }
+      .module-summary-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .module-summary-desc {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+        line-height: 1.6;
+      }
+      .module-summary-formula {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--accent2);
+        margin-top: 8px;
+        padding: 4px 8px;
+        background: rgba(192, 132, 252, 0.06);
+        border-radius: 6px;
+        display: inline-block;
+      }
+
+      /* FOOTER */
+      .footer {
+        margin-top: 3rem;
+        padding: 1.5rem 0;
+        border-top: 1px solid var(--border);
+        text-align: center;
+      }
+      .footer-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .footer-sub {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+      .footer-divider {
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        background: var(--muted);
+        border-radius: 50%;
+        margin: 0 10px;
+        vertical-align: middle;
+        opacity: 0.4;
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 680px) {
+        .stat-grid-4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stat-grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .slider-row label {
+          min-width: 120px;
+          font-size: 11px;
+        }
+        .app-cards-grid {
+          grid-template-columns: 1fr;
+        }
+        .members-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .module-summary-grid {
+          grid-template-columns: 1fr;
+        }
+        .concept-row {
+          flex-direction: column;
+          gap: 4px;
+        }
+        .concept-row-label {
+          min-width: unset;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="header-eyebrow">∫ Calculus Suite — Group Project</div>
+        <h1>Applied Calculus<br />Explorer</h1>
+        <div class="header-sub">
+          Derivatives · Optimization · Motion · Growth
+        </div>
+        <div
+          class="header-sub"
+          style="
+            margin-top: 0.5rem;
+            color: var(--accent2);
+            letter-spacing: 0.08em;
+          "
+        >
+          Russel Janohan &nbsp;·&nbsp; RJ Rommel Janohan &nbsp;·&nbsp; John
+          Edward Ferrer &nbsp;·&nbsp; Niño Cenaon &nbsp;·&nbsp; Ivan Macas
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(0)">
+          <span class="dot"></span> Derivative Visualizer
+        </button>
+        <button class="tab" onclick="switchTab(1)">
+          <span class="dot"></span> Projectile Motion
+        </button>
+        <button class="tab" onclick="switchTab(2)">
+          <span class="dot"></span> Optimization
+        </button>
+        <button class="tab" onclick="switchTab(3)">
+          <span class="dot"></span> Population Growth
+        </button>
+        <button class="tab" onclick="switchTab(4)">
+          <span class="dot"></span> Project Overview
+        </button>
+      </div>
+
+      <!-- ==================== TAB 0: DERIVATIVE ==================== -->
+      <div class="panel active" id="panel-0">
+        <!-- Concept Card -->
+        <div class="concept-card">
+          <div class="concept-card-title">Calculus Concept Used</div>
+          <div class="concept-rows">
+            <div class="concept-row">
+              <span class="concept-row-label">Function</span>
+              <span class="concept-row-val">f(x) — the original curve</span>
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Derivative</span>
+              <span class="concept-row-val"
+                >f′(x) = lim(h→0) [f(x+h) − f(x)] / h</span
+              >
+            </div>
+          </div>
+          <div class="concept-meaning">
+            The derivative represents the
+            <strong style="color: var(--accent2)"
+              >instantaneous rate of change</strong
+            >
+            — the slope of the tangent line touching the curve at any given
+            point. Drag along the graph to see it live.
+          </div>
+          <div class="concept-apps">
+            <span class="concept-app-tag">Optimization</span>
+            <span class="concept-app-tag">Motion Analysis</span>
+            <span class="concept-app-tag">ML Gradients</span>
+            <span class="concept-app-tag">Engineering Systems</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">function input</div>
+          <div class="formula-bar">
+            <input
+              type="text"
+              id="fn-input"
+              value="x^3 - 3*x^2 + 2"
+              placeholder="e.g. sin(x), x^3 - 2*x, cos(x)*x"
+            />
+            <button onclick="renderDerivative()">Plot →</button>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="pill" onclick="setFn('sin(x)')">sin(x)</button>
+            <button class="pill" onclick="setFn('cos(x)')">cos(x)</button>
+            <button class="pill" onclick="setFn('x^3 - 3*x^2 + 2')">
+              x³−3x²+2
+            </button>
+            <button class="pill" onclick="setFn('x^2 - 4')">x²−4</button>
+            <button class="pill" onclick="setFn('exp(x) - 3*x')">eˣ−3x</button>
+            <button class="pill" onclick="setFn('log(abs(x))')">ln|x|</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            drag to explore — f(x) top · f′(x) bottom
+          </div>
+          <canvas
+            id="deriv-canvas"
+            width="880"
+            height="480"
+            style="width: 100%; max-width: 880px"
+          ></canvas>
+          <div class="formula-display" id="deriv-info">
+            Drag along the curve to see the tangent line and derivative value in
+            real time.
+          </div>
+          <div class="graph-explain">
+            <strong>What does this graph show?</strong> The top panel plots the
+            original function f(x). The lower panel plots its derivative f′(x),
+            which shows how rapidly the function changes at each x-value. Where
+            f′(x) is zero, f(x) has a local maximum or minimum.
+          </div>
+          <div class="insight-panel">
+            <span class="insight-icon">💡</span>
+            <div>
+              <div class="insight-label">Key Calculus Insight</div>
+              <div class="insight-text">
+                When f′(x) &gt; 0 the function is <strong>increasing</strong>.
+                When f′(x) &lt; 0 it is <strong>decreasing</strong>. When f′(x)
+                = 0 you are at a <strong>critical point</strong> — a potential
+                maximum or minimum.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid stat-grid-3" style="margin-bottom: 1.25rem">
+          <div class="stat">
+            <div class="stat-label">f(x) at cursor</div>
+            <div class="stat-value" id="dv-fx" style="color: var(--accent2)">
+              —
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">f′(x) — slope</div>
+            <div class="stat-value" id="dv-dfx" style="color: var(--accent3)">
+              —
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">behavior</div>
+            <div
+              class="stat-value"
+              id="dv-beh"
+              style="font-size: 1rem; padding-top: 6px"
+            >
+              —
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Real-World Applications</span></div>
+        <div class="app-cards-grid">
+          <div class="app-card">
+            <div class="app-card-icon">📐</div>
+            <div>
+              <div class="app-card-title">Optimization</div>
+              <div class="app-card-desc">
+                Setting f′(x) = 0 finds peak profit, minimum cost, or maximum
+                structural efficiency in engineering design.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🚀</div>
+            <div>
+              <div class="app-card-title">Motion Analysis</div>
+              <div class="app-card-desc">
+                The derivative of a position function gives velocity; the
+                derivative of velocity gives acceleration.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🤖</div>
+            <div>
+              <div class="app-card-title">Machine Learning Gradients</div>
+              <div class="app-card-desc">
+                Gradient descent minimizes loss functions using derivatives to
+                update model weights during training.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">⚙️</div>
+            <div>
+              <div class="app-card-title">Engineering Systems</div>
+              <div class="app-card-desc">
+                Control systems use derivatives to measure how quickly a signal
+                changes and adjust outputs in real time.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: PROJECTILE ==================== -->
+      <div class="panel" id="panel-1">
+        <!-- Concept Card -->
+        <div class="concept-card">
+          <div class="concept-card-title">Calculus Concept Used</div>
+          <div class="concept-rows">
+            <div class="concept-row">
+              <span class="concept-row-label">Position</span>
+              <span class="concept-row-val">h(t) = v₀t − ½gt²</span>
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Velocity</span>
+              <span class="concept-row-val"
+                >v(t) = h′(t) = v₀ − gt (1st derivative)</span
+              >
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Acceleration</span>
+              <span class="concept-row-val"
+                >a(t) = h″(t) = −g = −9.81 m/s² (2nd derivative)</span
+              >
+            </div>
+          </div>
+          <div class="concept-meaning">
+            The
+            <strong style="color: var(--accent2)">first derivative</strong> of
+            position gives velocity (how fast position changes). The
+            <strong style="color: var(--accent2)">second derivative</strong>
+            gives acceleration — the constant pull of gravity at −9.81 m/s².
+          </div>
+          <div class="concept-apps">
+            <span class="concept-app-tag">Ballistics</span>
+            <span class="concept-app-tag">Sports Analytics</span>
+            <span class="concept-app-tag">Physics Simulations</span>
+            <span class="concept-app-tag">Game Development</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">launch parameters</div>
+          <div class="slider-row">
+            <label>Initial velocity (m/s)</label>
+            <input
+              type="range"
+              id="p-vel"
+              min="5"
+              max="80"
+              value="30"
+              step="1"
+              oninput="updateProjectile()"
+            />
+            <span class="slider-val" id="p-vel-out">30 m/s</span>
+          </div>
+          <div class="slider-row">
+            <label>Launch angle (°)</label>
+            <input
+              type="range"
+              id="p-ang"
+              min="5"
+              max="85"
+              value="45"
+              step="1"
+              oninput="updateProjectile()"
+            />
+            <span class="slider-val" id="p-ang-out">45°</span>
+          </div>
+        </div>
+
+        <div class="stat-grid stat-grid-4" style="margin-bottom: 1.25rem">
+          <div class="stat">
+            <div class="stat-label">Max height</div>
+            <div class="stat-value" id="p-h" style="color: var(--accent3)">
+              —
+            </div>
+            <div class="stat-unit">meters</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Range</div>
+            <div class="stat-value" id="p-r" style="color: var(--accent2)">
+              —
+            </div>
+            <div class="stat-unit">meters</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Flight time</div>
+            <div class="stat-value" id="p-t" style="color: var(--accent5)">
+              —
+            </div>
+            <div class="stat-unit">seconds</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Peak velocity</div>
+            <div class="stat-value" id="p-vx" style="color: var(--accent6)">
+              —
+            </div>
+            <div class="stat-unit">m/s (horiz.)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">graph view</div>
+          <div class="pills" id="proj-pills">
+            <button class="pill active" onclick="setProjMode('pos')">
+              Trajectory
+            </button>
+            <button class="pill" onclick="setProjMode('vel')">
+              Velocity · f′(t)
+            </button>
+            <button class="pill" onclick="setProjMode('acc')">
+              Acceleration · f″(t)
+            </button>
+          </div>
+          <div class="chart-wrap" style="height: 260px">
+            <canvas
+              id="proj-chart"
+              role="img"
+              aria-label="Projectile motion graph"
+            ></canvas>
+          </div>
+          <div class="formula-display" id="proj-formula">—</div>
+          <div class="graph-explain">
+            <strong>What does this graph show?</strong> Toggle between position
+            (the parabolic arc), velocity (first derivative — linear, showing
+            how speed in the vertical direction decreases at a constant rate),
+            and acceleration (second derivative — a constant −9.81 m/s², the
+            signature of uniform gravity).
+          </div>
+          <div class="insight-panel">
+            <span class="insight-icon">💡</span>
+            <div>
+              <div class="insight-label">Key Calculus Insight</div>
+              <div class="insight-text">
+                Maximum height occurs when the
+                <strong>vertical velocity equals zero</strong> — i.e., where
+                v(t) = 0. That is the exact moment the derivative of the height
+                function changes sign from positive to negative.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Real-World Applications</span></div>
+        <div class="app-cards-grid">
+          <div class="app-card">
+            <div class="app-card-icon">🎯</div>
+            <div>
+              <div class="app-card-title">Ballistics</div>
+              <div class="app-card-desc">
+                Artillery and missile trajectories are calculated using the same
+                second-order differential equations of motion.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">⚽</div>
+            <div>
+              <div class="app-card-title">Sports Analytics</div>
+              <div class="app-card-desc">
+                Optimal launch angles for basketball free throws, golf drives,
+                and football punts are derived using projectile calculus.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🔭</div>
+            <div>
+              <div class="app-card-title">Physics Simulations</div>
+              <div class="app-card-desc">
+                Particle systems in scientific simulations integrate equations
+                of motion numerically at each time step.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🎮</div>
+            <div>
+              <div class="app-card-title">Game Development</div>
+              <div class="app-card-desc">
+                Physics engines in games like Unity use discrete integration of
+                velocity and acceleration to simulate realistic arcs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: OPTIMIZATION ==================== -->
+      <div class="panel" id="panel-2">
+        <!-- Concept Card -->
+        <div class="concept-card">
+          <div class="concept-card-title">Calculus Concept Used</div>
+          <div class="concept-rows">
+            <div class="concept-row">
+              <span class="concept-row-label">Critical Points</span>
+              <span class="concept-row-val"
+                >f′(x) = 0 → candidates for maximum or minimum</span
+              >
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Second Derivative Test</span>
+              <span class="concept-row-val"
+                >f″(x) &lt; 0 → local maximum | f″(x) &gt; 0 → local
+                minimum</span
+              >
+            </div>
+          </div>
+          <div class="concept-meaning">
+            Maximum and minimum values occur at
+            <strong style="color: var(--accent2)">critical points</strong> where
+            the derivative equals zero — the tangent line is horizontal,
+            representing a flat peak or trough on the curve.
+          </div>
+          <div class="concept-apps">
+            <span class="concept-app-tag">Profit Maximization</span>
+            <span class="concept-app-tag">Cost Minimization</span>
+            <span class="concept-app-tag">Resource Allocation</span>
+            <span class="concept-app-tag">Productivity Analysis</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">scenario</div>
+          <div class="stat-grid stat-grid-3" style="margin-bottom: 1rem">
+            <div
+              class="pop-mode-card active"
+              id="opt-0"
+              onclick="setOptMode(0)"
+            >
+              <div class="icon">📦</div>
+              <div class="name">Box Volume</div>
+              <div class="desc">max volume, fixed surface</div>
+            </div>
+            <div class="pop-mode-card" id="opt-1" onclick="setOptMode(1)">
+              <div class="icon">💰</div>
+              <div class="name">Profit</div>
+              <div class="desc">revenue minus cost</div>
+            </div>
+            <div class="pop-mode-card" id="opt-2" onclick="setOptMode(2)">
+              <div class="icon">📚</div>
+              <div class="name">Study Efficiency</div>
+              <div class="desc">learning curve optimizer</div>
+            </div>
+          </div>
+          <div id="opt-sliders"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-wrap" style="height: 280px">
+            <canvas
+              id="opt-chart"
+              role="img"
+              aria-label="Optimization curve"
+            ></canvas>
+          </div>
+          <div class="opt-result" id="opt-result">—</div>
+          <div class="graph-explain">
+            <strong>What does this graph show?</strong> The curve represents the
+            objective function (volume, profit, or efficiency). The
+            <strong style="color: var(--accent6)">orange dot</strong> marks the
+            optimal point — where the derivative equals zero and the function
+            reaches its maximum.
+          </div>
+          <div class="insight-panel">
+            <span class="insight-icon">💡</span>
+            <div>
+              <div class="insight-label">Key Calculus Insight</div>
+              <div class="insight-text">
+                The optimum occurs where the curve's slope transitions from
+                <strong>positive to negative</strong> — the derivative changes
+                sign at the peak, confirming it is a maximum, not just a flat
+                region.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Real-World Applications</span></div>
+        <div class="app-cards-grid">
+          <div class="app-card">
+            <div class="app-card-icon">📈</div>
+            <div>
+              <div class="app-card-title">Profit Maximization</div>
+              <div class="app-card-desc">
+                Businesses find the production quantity where marginal revenue
+                equals marginal cost — a direct application of f′(x) = 0.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🏭</div>
+            <div>
+              <div class="app-card-title">Cost Minimization</div>
+              <div class="app-card-desc">
+                Supply chain engineers minimize total cost (storage + ordering)
+                by finding the economic order quantity via calculus.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🌐</div>
+            <div>
+              <div class="app-card-title">Resource Allocation</div>
+              <div class="app-card-desc">
+                Optimal allocation of CPU time, bandwidth, or budget across
+                tasks is solved using constrained optimization (Lagrange
+                multipliers).
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🧠</div>
+            <div>
+              <div class="app-card-title">Productivity Analysis</div>
+              <div class="app-card-desc">
+                Diminishing returns in study, exercise, or work output are
+                modeled as concave functions with an identifiable peak via
+                differentiation.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: POPULATION ==================== -->
+      <div class="panel" id="panel-3">
+        <!-- Concept Card -->
+        <div class="concept-card">
+          <div class="concept-card-title">Calculus Concept Used</div>
+          <div class="concept-rows">
+            <div class="concept-row">
+              <span class="concept-row-label">Exponential Model</span>
+              <span class="concept-row-val">P(t) = P₀·eʳᵗ</span>
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Its Derivative</span>
+              <span class="concept-row-val"
+                >P′(t) = r·P(t) — rate proportional to size</span
+              >
+            </div>
+            <div class="concept-row">
+              <span class="concept-row-label">Logistic Model</span>
+              <span class="concept-row-val"
+                >P′(t) = r·P·(1 − P/K) — growth slows near capacity K</span
+              >
+            </div>
+          </div>
+          <div class="concept-meaning">
+            The derivative
+            <strong style="color: var(--accent2)">P′(t)</strong> tells us how
+            quickly the population changes at any instant. In the exponential
+            model the rate is proportional to current size; the logistic model
+            adds a braking term as the population nears carrying capacity.
+          </div>
+          <div class="concept-apps">
+            <span class="concept-app-tag">Population Forecasting</span>
+            <span class="concept-app-tag">Disease Spread</span>
+            <span class="concept-app-tag">Ecology</span>
+            <span class="concept-app-tag">Business Growth</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">growth model</div>
+          <div class="stat-grid stat-grid-2" style="margin-bottom: 1rem">
+            <div
+              class="pop-mode-card active"
+              id="pop-exp"
+              onclick="setPopMode('exp')"
+            >
+              <div class="icon">📈</div>
+              <div class="name">Exponential Growth</div>
+              <div class="desc">P(t) = P₀·eʳᵗ</div>
+            </div>
+            <div class="pop-mode-card" id="pop-log" onclick="setPopMode('log')">
+              <div class="icon">🌿</div>
+              <div class="name">Logistic Growth</div>
+              <div class="desc">P(t) = K/(1+Ae^-rt)</div>
+            </div>
+          </div>
+          <div class="slider-row">
+            <label>Initial population (P₀)</label>
+            <input
+              type="range"
+              id="pop-p0"
+              min="100"
+              max="5000"
+              value="500"
+              step="100"
+              oninput="updatePop()"
+            />
+            <span class="slider-val" id="pop-p0-out">500</span>
+          </div>
+          <div class="slider-row">
+            <label>Growth rate (r)</label>
+            <input
+              type="range"
+              id="pop-r"
+              min="1"
+              max="30"
+              value="10"
+              step="1"
+              oninput="updatePop()"
+            />
+            <span class="slider-val" id="pop-r-out">0.10</span>
+          </div>
+          <div class="slider-row" id="pop-k-row" style="display: none">
+            <label>Carrying capacity (K)</label>
+            <input
+              type="range"
+              id="pop-k"
+              min="1000"
+              max="50000"
+              value="10000"
+              step="500"
+              oninput="updatePop()"
+            />
+            <span class="slider-val" id="pop-k-out">10,000</span>
+          </div>
+        </div>
+
+        <div class="stat-grid stat-grid-3" style="margin-bottom: 1.25rem">
+          <div class="stat">
+            <div class="stat-label">Population at t=10</div>
+            <div
+              class="stat-value"
+              id="pop-at10"
+              style="color: var(--accent5); font-size: 1.2rem"
+            >
+              —
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Rate of change at t=10</div>
+            <div
+              class="stat-value"
+              id="pop-rate"
+              style="color: var(--accent2); font-size: 1.2rem"
+            >
+              —
+            </div>
+            <div class="stat-unit">people/year (derivative)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Doubling time</div>
+            <div
+              class="stat-value"
+              id="pop-double"
+              style="color: var(--accent3); font-size: 1.2rem"
+            >
+              —
+            </div>
+            <div class="stat-unit">years</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pills">
+            <button
+              class="pill active"
+              id="pop-pill-p"
+              onclick="setPopView('pop')"
+            >
+              Population P(t)
+            </button>
+            <button class="pill" id="pop-pill-d" onclick="setPopView('der')">
+              Rate of Change P′(t)
+            </button>
+          </div>
+          <div class="chart-wrap" style="height: 260px">
+            <canvas
+              id="pop-chart"
+              role="img"
+              aria-label="Population growth chart"
+            ></canvas>
+          </div>
+          <div class="formula-display" id="pop-formula">—</div>
+          <div class="graph-explain">
+            <strong>What does this graph show?</strong> In the
+            <em>Population</em> view, the curve shows how total population grows
+            over 50 years. In the <em>Rate of Change</em> view it plots P′(t) —
+            the derivative — showing how quickly growth is happening at each
+            moment in time.
+          </div>
+          <div class="insight-panel">
+            <span class="insight-icon">💡</span>
+            <div>
+              <div class="insight-label">Key Calculus Insight</div>
+              <div class="insight-text">
+                In exponential models,
+                <strong>growth rate is proportional to population size</strong>
+                — doubling the population doubles the rate. In logistic models,
+                growth rate peaks at P = K/2 then slows to zero as population
+                saturates carrying capacity.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Real-World Applications</span></div>
+        <div class="app-cards-grid">
+          <div class="app-card">
+            <div class="app-card-icon">🌍</div>
+            <div>
+              <div class="app-card-title">Population Forecasting</div>
+              <div class="app-card-desc">
+                National statistics agencies use differential equation models to
+                project population growth for urban planning and resource
+                allocation.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🦠</div>
+            <div>
+              <div class="app-card-title">Disease Spread Analysis</div>
+              <div class="app-card-desc">
+                Epidemiologists use logistic and SIR models (systems of
+                differential equations) to predict infection peaks and inform
+                public health policy.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">🌱</div>
+            <div>
+              <div class="app-card-title">Ecology</div>
+              <div class="app-card-desc">
+                Animal population dynamics — predator-prey cycles
+                (Lotka-Volterra) — are governed by systems of differential
+                equations with growth and decay terms.
+              </div>
+            </div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-icon">📊</div>
+            <div>
+              <div class="app-card-title">Business Growth Prediction</div>
+              <div class="app-card-desc">
+                Startup user growth often follows an S-curve (logistic model) as
+                adoption accelerates then plateaus at market saturation.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: PROJECT OVERVIEW ==================== -->
+      <div class="panel" id="panel-4">
+        <div class="overview-hero">
+          <div class="overview-hero-label">
+            ∫ Final Group Project — Applied Calculus
+          </div>
+          <h2>Applied Calculus Explorer</h2>
+          <p>
+            An interactive web application demonstrating four real-world
+            applications of differential calculus through live simulation,
+            dynamic graphs, and explorable parameters.
+          </p>
+        </div>
+
+        <div class="section-divider"><span>Group Members</span></div>
+        <div class="members-grid">
+          <div class="member-card">
+            <div class="member-avatar">RJ</div>
+            <div class="member-name">Russel Janohan</div>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">RR</div>
+            <div class="member-name">RJ Rommel Janohan</div>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">JE</div>
+            <div class="member-name">John Edward Ferrer</div>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">NC</div>
+            <div class="member-name">Niño Cenaon</div>
+          </div>
+          <div class="member-card">
+            <div class="member-avatar">IM</div>
+            <div class="member-name">Ivan Macas</div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <span>Calculus Concepts Applied</span>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden">
+          <table class="concepts-table">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Core Calculus Concept</th>
+                <th>Key Formula</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span
+                    class="module-badge"
+                    style="
+                      background: rgba(192, 132, 252, 0.12);
+                      color: var(--accent2);
+                      border: 1px solid rgba(192, 132, 252, 0.2);
+                    "
+                    >Derivative Visualizer</span
+                  >
+                </td>
+                <td>Instantaneous rate of change; tangent line slope</td>
+                <td>f′(x) = lim(h→0) [f(x+h) − f(x)] / h</td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    class="module-badge"
+                    style="
+                      background: rgba(56, 189, 248, 0.12);
+                      color: var(--accent3);
+                      border: 1px solid rgba(56, 189, 248, 0.2);
+                    "
+                    >Projectile Motion</span
+                  >
+                </td>
+                <td>
+                  Higher-order derivatives; position, velocity, acceleration
+                </td>
+                <td>v(t) = h′(t), a(t) = h″(t) = −g</td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    class="module-badge"
+                    style="
+                      background: rgba(52, 211, 153, 0.12);
+                      color: var(--accent5);
+                      border: 1px solid rgba(52, 211, 153, 0.2);
+                    "
+                    >Optimization</span
+                  >
+                </td>
+                <td>Critical points; first and second derivative tests</td>
+                <td>f′(x) = 0 → local max/min</td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    class="module-badge"
+                    style="
+                      background: rgba(251, 146, 60, 0.12);
+                      color: var(--accent6);
+                      border: 1px solid rgba(251, 146, 60, 0.2);
+                    "
+                    >Population Growth</span
+                  >
+                </td>
+                <td>Differential equations; exponential and logistic models</td>
+                <td>dP/dt = rP | dP/dt = rP(1 − P/K)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-divider"><span>Module Summaries</span></div>
+        <div class="module-summary-grid">
+          <div class="module-summary">
+            <div class="module-summary-header">
+              <span class="module-summary-icon">📉</span>
+              <span class="module-summary-title" style="color: var(--accent2)"
+                >Derivative Visualizer</span
+              >
+            </div>
+            <div class="module-summary-desc">
+              An interactive canvas where users drag to see the tangent line,
+              f(x), and f′(x) simultaneously. Supports arbitrary functions via a
+              parsed expression input.
+            </div>
+            <span class="module-summary-formula"
+              >f′(x) — numerical differentiation</span
+            >
+          </div>
+          <div class="module-summary">
+            <div class="module-summary-header">
+              <span class="module-summary-icon">🚀</span>
+              <span class="module-summary-title" style="color: var(--accent3)"
+                >Projectile Motion</span
+              >
+            </div>
+            <div class="module-summary-desc">
+              Adjustable launch speed and angle visualize trajectory, velocity,
+              and acceleration graphs showing first and second derivatives of
+              position.
+            </div>
+            <span class="module-summary-formula">h(t) = v₀t − ½gt²</span>
+          </div>
+          <div class="module-summary">
+            <div class="module-summary-header">
+              <span class="module-summary-icon">📦</span>
+              <span class="module-summary-title" style="color: var(--accent5)"
+                >Optimization</span
+              >
+            </div>
+            <div class="module-summary-desc">
+              Three real scenarios — box volume, profit maximization, and study
+              efficiency — plotted as objective functions with the optimal point
+              highlighted via calculus.
+            </div>
+            <span class="module-summary-formula"
+              >f′(x) = 0 → critical point</span
+            >
+          </div>
+          <div class="module-summary">
+            <div class="module-summary-header">
+              <span class="module-summary-icon">🌿</span>
+              <span class="module-summary-title" style="color: var(--accent6)"
+                >Population Growth</span
+              >
+            </div>
+            <div class="module-summary-desc">
+              Compares exponential (unbounded) and logistic (capacity-limited)
+              models over a 50-year simulation, with a derivative view showing
+              instantaneous growth rate.
+            </div>
+            <span class="module-summary-formula">P(t) = K / (1 + Ae^−rt)</span>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Technologies Used</span></div>
+        <div class="card">
+          <div class="tech-badges">
+            <div class="tech-badge">
+              <span class="tech-badge-icon">🌐</span> HTML5 — structure and
+              semantic markup
+            </div>
+            <div class="tech-badge">
+              <span class="tech-badge-icon">🎨</span> CSS3 — dark theme, grid
+              layout, animations
+            </div>
+            <div class="tech-badge">
+              <span class="tech-badge-icon">⚡</span> Vanilla JavaScript — all
+              logic and interactivity
+            </div>
+            <div class="tech-badge">
+              <span class="tech-badge-icon">📊</span> Chart.js 4.4 — projectile,
+              optimization, population charts
+            </div>
+            <div class="tech-badge">
+              <span class="tech-badge-icon">🖼️</span> Canvas API — custom
+              derivative visualizer
+            </div>
+          </div>
+          <div class="insight-panel" style="margin-top: 1rem">
+            <span class="insight-icon">🎯</span>
+            <div>
+              <div class="insight-label">Real-Life Relevance</div>
+              <div class="insight-text">
+                Every module in this suite mirrors a domain where professional
+                engineers, scientists, and analysts apply calculus daily — from
+                trajectory planning in aerospace to growth modeling in
+                epidemiology and gradient-based learning in AI. Calculus is not
+                abstract theory; it is the language of change in the physical
+                world.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <div class="footer-title">Calculus Suite — Final Group Project</div>
+        <div class="footer-sub">
+          Demonstrating Real-World Applications of Calculus Through Interactive
+          Simulation
+          <span class="footer-divider"></span>
+          Russel · RJ Rommel · John Edward · Niño · Ivan
+        </div>
+      </div>
+    </div>
+    <!-- end .app -->
+
+    <script>
+      // ================================================================
+      // UTILITY
+      // ================================================================
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function safeEval(expr, x) {
+        try {
+          const s = expr
+            .replace(/\^/g, "**")
+            .replace(/sin\(/g, "Math.sin(")
+            .replace(/cos\(/g, "Math.cos(")
+            .replace(/tan\(/g, "Math.tan(")
+            .replace(/exp\(/g, "Math.exp(")
+            .replace(/log\(/g, "Math.log(")
+            .replace(/abs\(/g, "Math.abs(")
+            .replace(/sqrt\(/g, "Math.sqrt(")
+            .replace(/pi/g, "Math.PI")
+            .replace(/e(?![a-zA-Z])/g, "Math.E");
+          return Function("x", '"use strict"; return (' + s + ")")(x);
+        } catch (e) {
+          return NaN;
+        }
+      }
+
+      function numericalDerivative(f, x, h = 0.0001) {
+        return (f(x + h) - f(x - h)) / (2 * h);
+      }
+
+      function makeChartColors() {
+        return {
+          accent: "#7c6af7",
+          accent2: "#c084fc",
+          accent3: "#38bdf8",
+          accent5: "#34d399",
+          accent6: "#fb923c",
+          grid: "rgba(255,255,255,0.05)",
+          tick: "#8888aa",
+        };
+      }
+
+      // ================================================================
+      // TAB SWITCHING
+      // ================================================================
+      function switchTab(n) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t, i) => t.classList.toggle("active", i === n));
+        document
+          .querySelectorAll(".panel")
+          .forEach((p, i) => p.classList.toggle("active", i === n));
+        if (n === 0) renderDerivative();
+        if (n === 1) updateProjectile();
+        if (n === 2) initOpt();
+        if (n === 3) updatePop();
+        // tab 4 is static — no chart init needed
+      }
+
+      // ================================================================
+      // TAB 0: DERIVATIVE VISUALIZER (unchanged logic)
+      // ================================================================
+      let derivFn = (x) => Math.pow(x, 3) - 3 * Math.pow(x, 2) + 2;
+      let derivExpr = "x^3 - 3*x^2 + 2";
+      let derivMouseX = 0;
+      let derivCanvas, derivCtx;
+
+      function setFn(expr) {
+        $("fn-input").value = expr;
+        renderDerivative();
+      }
+
+      function renderDerivative() {
+        derivExpr = $("fn-input").value;
+        derivFn = (x) => safeEval(derivExpr, x);
+        drawDerivCanvas(derivMouseX);
+      }
+
+      function drawDerivCanvas(mx) {
+        derivCanvas = $("deriv-canvas");
+        derivCtx = derivCanvas.getContext("2d");
+        const W = derivCanvas.width,
+          H = derivCanvas.height;
+        const ctx = derivCtx;
+        ctx.clearRect(0, 0, W, H);
+
+        const xMin = -5,
+          xMax = 5;
+        const topH = H * 0.52,
+          botH = H * 0.42,
+          gap = H * 0.06;
+
+        const pts = [],
+          dpts = [];
+        let yMin = Infinity,
+          yMax = -Infinity,
+          dyMin = Infinity,
+          dyMax = -Infinity;
+        for (let i = 0; i <= 400; i++) {
+          const x = xMin + ((xMax - xMin) * i) / 400;
+          const y = derivFn(x);
+          const dy = numericalDerivative(derivFn, x);
+          pts.push({ x, y });
+          dpts.push({ x, dy });
+          if (isFinite(y)) {
+            yMin = Math.min(yMin, y);
+            yMax = Math.max(yMax, y);
+          }
+          if (isFinite(dy)) {
+            dyMin = Math.min(dyMin, dy);
+            dyMax = Math.max(dyMax, dy);
+          }
+        }
+
+        const yPad = (yMax - yMin) * 0.15 || 1,
+          dyPad = (dyMax - dyMin) * 0.15 || 1;
+        yMin -= yPad;
+        yMax += yPad;
+        dyMin -= dyPad;
+        dyMax += dyPad;
+
+        function toCanvasTop(x, y) {
+          return {
+            cx: ((x - xMin) / (xMax - xMin)) * W,
+            cy: (1 - (y - yMin) / (yMax - yMin)) * topH,
+          };
+        }
+        function toCanvasBot(x, dy) {
+          return {
+            cx: ((x - xMin) / (xMax - xMin)) * W,
+            cy: topH + gap + (1 - (dy - dyMin) / (dyMax - dyMin)) * botH,
+          };
+        }
+
+        ctx.fillStyle = "#111118";
+        ctx.roundRect(0, 0, W, topH, 8);
+        ctx.fill();
+        ctx.fillStyle = "#0e0e1a";
+        ctx.roundRect(0, topH + gap, W, botH, 8);
+        ctx.fill();
+
+        ctx.font = "11px 'DM Mono', monospace";
+        ctx.fillStyle = "#8888aa";
+        ctx.fillText("f(x)", 10, 18);
+        ctx.fillText("f′(x)  —  derivative", 10, topH + gap + 18);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.04)";
+        ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= xMax; gx++) {
+          const { cx } = toCanvasTop(gx, 0);
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, topH);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx, topH + gap);
+          ctx.lineTo(cx, topH + gap + botH);
+          ctx.stroke();
+        }
+
+        function drawAxis(toCanvas, h, yOff) {
+          const { cy: zeroY } = toCanvas(0, 0);
+          const clampY = Math.max(yOff, Math.min(yOff + h, zeroY));
+          ctx.strokeStyle = "rgba(255,255,255,0.15)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, clampY);
+          ctx.lineTo(W, clampY);
+          ctx.stroke();
+          const { cx: zeroCx } = toCanvas(0, 0);
+          ctx.beginPath();
+          ctx.moveTo(zeroCx, yOff);
+          ctx.lineTo(zeroCx, yOff + h);
+          ctx.stroke();
+        }
+        drawAxis(toCanvasTop, topH, 0);
+        drawAxis((x, dy) => toCanvasBot(x, dy), botH, topH + gap);
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 2.5;
+        let started = false;
+        for (const p of pts) {
+          const { cx, cy } = toCanvasTop(p.x, p.y);
+          if (!isFinite(cy) || cy < -200 || cy > topH + 200) {
+            started = false;
+            continue;
+          }
+          started ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy);
+          started = true;
+        }
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        started = false;
+        for (const p of dpts) {
+          const { cx, cy } = toCanvasBot(p.x, p.dy);
+          if (!isFinite(cy) || cy < topH + gap - 100 || cy > H + 100) {
+            started = false;
+            continue;
+          }
+          started ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy);
+          started = true;
+        }
+        ctx.stroke();
+
+        const x0 = mx,
+          y0 = derivFn(x0),
+          dy0 = numericalDerivative(derivFn, x0);
+        if (isFinite(y0) && isFinite(dy0)) {
+          const { cx, cy } = toCanvasTop(x0, y0);
+          const { cx: dcx, cy: dcy } = toCanvasBot(x0, dy0);
+
+          ctx.strokeStyle = "rgba(255,255,255,0.08)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, H);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const slope = dy0,
+            x1 = x0 - 1.5,
+            x2 = x0 + 1.5;
+          const y1 = y0 + slope * (x1 - x0),
+            y2 = y0 + slope * (x2 - x0);
+          const { cx: tx1, cy: ty1 } = toCanvasTop(x1, y1);
+          const { cx: tx2, cy: ty2 } = toCanvasTop(x2, y2);
+          ctx.beginPath();
+          ctx.strokeStyle = "#fb923c";
+          ctx.lineWidth = 2;
+          ctx.moveTo(tx1, ty1);
+          ctx.lineTo(tx2, ty2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#c084fc";
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(dcx, dcy, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const behavior =
+            dy0 > 0.05
+              ? "↗ increasing"
+              : dy0 < -0.05
+                ? "↘ decreasing"
+                : "→ critical point";
+          $("dv-fx").textContent = y0.toFixed(3);
+          $("dv-dfx").textContent = dy0.toFixed(3);
+          $("dv-beh").textContent = behavior;
+          $("deriv-info").innerHTML =
+            `<span>f(${x0.toFixed(2)}) = ${y0.toFixed(4)}</span>&nbsp;&nbsp;` +
+            `<span>f′(${x0.toFixed(2)}) = ${dy0.toFixed(4)}</span>&nbsp;&nbsp;` +
+            `tangent slope = <span>${dy0.toFixed(4)}</span>`;
+        }
+      }
+
+      window.addEventListener("load", () => {
+        derivCanvas = $("deriv-canvas");
+        if (!derivCanvas) return;
+
+        function getX(e) {
+          const rect = derivCanvas.getBoundingClientRect();
+          const px = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+          return -5 + (px / rect.width) * 10;
+        }
+        derivCanvas.addEventListener("mousemove", (e) => {
+          derivMouseX = getX(e);
+          drawDerivCanvas(derivMouseX);
+        });
+        derivCanvas.addEventListener(
+          "touchmove",
+          (e) => {
+            e.preventDefault();
+            derivMouseX = getX(e);
+            drawDerivCanvas(derivMouseX);
+          },
+          { passive: false },
+        );
+
+        renderDerivative();
+        updateProjectile();
+        initOpt();
+        updatePop();
+      });
+
+      // ================================================================
+      // TAB 1: PROJECTILE MOTION (unchanged logic)
+      // ================================================================
+      let projChart = null;
+      let projMode = "pos";
+      const g = 9.81;
+
+      function setProjMode(m) {
+        projMode = m;
+        document
+          .querySelectorAll("#panel-1 .pill")
+          .forEach((p) => p.classList.remove("active"));
+        event.target.classList.add("active");
+        updateProjectile();
+      }
+
+      function updateProjectile() {
+        const v0 = parseFloat($("p-vel").value);
+        const angDeg = parseFloat($("p-ang").value);
+        const theta = (angDeg * Math.PI) / 180;
+        $("p-vel-out").textContent = v0 + " m/s";
+        $("p-ang-out").textContent = angDeg + "°";
+
+        const vx = v0 * Math.cos(theta),
+          vy0 = v0 * Math.sin(theta);
+        const T = (2 * vy0) / g,
+          H = (vy0 * vy0) / (2 * g),
+          R = vx * T;
+
+        $("p-h").textContent = H.toFixed(1);
+        $("p-r").textContent = R.toFixed(1);
+        $("p-t").textContent = T.toFixed(2);
+        $("p-vx").textContent = vx.toFixed(1);
+
+        const N = 80,
+          labels = [],
+          ds1 = [],
+          ds2 = [];
+        for (let i = 0; i <= N; i++) {
+          const t = (T * i) / N;
+          labels.push(t.toFixed(2));
+          if (projMode === "pos") {
+            ds1.push(parseFloat((vx * t).toFixed(3)));
+            ds2.push(parseFloat((vy0 * t - 0.5 * g * t * t).toFixed(3)));
+          } else if (projMode === "vel") {
+            ds1.push(parseFloat(vx.toFixed(3)));
+            ds2.push(parseFloat((vy0 - g * t).toFixed(3)));
+          } else {
+            ds1.push(0);
+            ds2.push(parseFloat((-g).toFixed(3)));
+          }
+        }
+
+        const formulas = {
+          pos: "x(t) = v₀cosθ · t     y(t) = v₀sinθ · t − ½gt²",
+          vel: "vₓ(t) = dx/dt = v₀cosθ  (constant)     vᵧ(t) = dy/dt = v₀sinθ − gt",
+          acc: "aₓ(t) = d²x/dt² = 0     aᵧ(t) = d²y/dt² = −g = −9.81 m/s²",
+        };
+        $("proj-formula").textContent = formulas[projMode];
+
+        const c = makeChartColors();
+        const isPos = projMode === "pos";
+
+        const datasets = isPos
+          ? [
+              {
+                label: "Trajectory",
+                data: ds1.map((x, i) => ({ x, y: ds2[i] })),
+                borderColor: c.accent2,
+                backgroundColor: "rgba(192,132,252,0.07)",
+                borderWidth: 2.5,
+                pointRadius: 0,
+                tension: 0.4,
+                fill: true,
+              },
+            ]
+          : [
+              {
+                label: projMode === "vel" ? "vₓ (horizontal)" : "aₓ = 0",
+                data: ds1,
+                borderColor: c.accent3,
+                borderWidth: 2,
+                pointRadius: 0,
+                borderDash: [5, 3],
+                tension: 0,
+              },
+              {
+                label: projMode === "vel" ? "vᵧ (vertical)" : "aᵧ = −g",
+                data: ds2,
+                borderColor: c.accent2,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                tension: 0.4,
+              },
+            ];
+
+        const scaleX = isPos
+          ? {
+              title: {
+                display: true,
+                text: "Horizontal distance (m)",
+                color: c.tick,
+                font: { family: "'DM Mono'", size: 11 },
+              },
+              ticks: { color: c.tick, font: { size: 10 } },
+              grid: { color: c.grid },
+            }
+          : {
+              title: {
+                display: true,
+                text: "Time (s)",
+                color: c.tick,
+                font: { family: "'DM Mono'", size: 11 },
+              },
+              ticks: { color: c.tick, font: { size: 10 }, maxTicksLimit: 10 },
+              grid: { color: c.grid },
+            };
+        const scaleY = {
+          title: {
+            display: true,
+            text: isPos
+              ? "Height (m)"
+              : projMode === "vel"
+                ? "Velocity (m/s)"
+                : "Acceleration (m/s²)",
+            color: c.tick,
+            font: { family: "'DM Mono'", size: 11 },
+          },
+          ticks: { color: c.tick, font: { size: 10 } },
+          grid: { color: c.grid },
+          min: isPos ? 0 : undefined,
+        };
+
+        if (projChart) projChart.destroy();
+        projChart = new Chart($("proj-chart"), {
+          type: isPos ? "scatter" : "line",
+          data: { labels: isPos ? undefined : labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 200 },
+            plugins: {
+              legend: {
+                display: !isPos,
+                labels: {
+                  color: c.tick,
+                  font: { family: "'DM Mono'", size: 11 },
+                  boxWidth: 12,
+                },
+              },
+            },
+            scales: { x: scaleX, y: scaleY },
+          },
+        });
+      }
+
+      // ================================================================
+      // TAB 2: OPTIMIZATION (unchanged logic)
+      // ================================================================
+      let optChart = null,
+        optMode = 0;
+
+      const optScenarios = [
+        {
+          name: "Box Volume",
+          sliders: [
+            {
+              id: "opt-sa",
+              label: "Surface area (m²)",
+              min: 10,
+              max: 200,
+              val: 100,
+              step: 5,
+            },
+          ],
+          fn: (vals) => {
+            const S = vals[0],
+              xs = [],
+              ys = [];
+            for (let x = 0.01; x < S / 4; x += S / 400) {
+              const V = (x * (S - 2 * x * x)) / 4;
+              if (V > 0) {
+                xs.push(+x.toFixed(3));
+                ys.push(+V.toFixed(4));
+              }
+            }
+            const maxV = Math.max(...ys),
+              optX = xs[ys.indexOf(maxV)];
+            return {
+              xs,
+              ys,
+              result: `Optimal side length: <span>${optX?.toFixed(3)} m</span>\nMax volume: <span>${maxV?.toFixed(3)} m³</span>\nCalculus: dV/dx = 0 → critical point gives maximum`,
+              xlabel: "Side length x (m)",
+              ylabel: "Volume V (m³)",
+            };
+          },
+        },
+        {
+          name: "Profit",
+          sliders: [
+            {
+              id: "opt-price",
+              label: "Max price (₱)",
+              min: 100,
+              max: 1000,
+              val: 500,
+              step: 50,
+            },
+            {
+              id: "opt-cost",
+              label: "Cost per unit (₱)",
+              min: 10,
+              max: 200,
+              val: 80,
+              step: 10,
+            },
+          ],
+          fn: (vals) => {
+            const pMax = vals[0],
+              c = vals[1],
+              xs = [],
+              ys = [];
+            for (let q = 0; q <= pMax; q += pMax / 200) {
+              const price = pMax - q,
+                profit = (price - c) * q;
+              xs.push(+q.toFixed(1));
+              ys.push(+profit.toFixed(2));
+            }
+            const maxP = Math.max(...ys),
+              optQ = xs[ys.indexOf(maxP)];
+            return {
+              xs,
+              ys,
+              result: `Optimal quantity: <span>${optQ?.toFixed(0)} units</span>\nMax profit: <span>₱${maxP?.toFixed(2)}</span>\nCalculus: π′(q) = 0 → optimal production level`,
+              xlabel: "Quantity (units)",
+              ylabel: "Profit (₱)",
+            };
+          },
+        },
+        {
+          name: "Study Efficiency",
+          sliders: [
+            {
+              id: "opt-peak",
+              label: "Peak hours",
+              min: 2,
+              max: 12,
+              val: 6,
+              step: 1,
+            },
+          ],
+          fn: (vals) => {
+            const peak = vals[0],
+              xs = [],
+              ys = [];
+            for (let t = 0; t <= 14; t += 0.1) {
+              const E = -(t - peak) * (t - peak) + peak * peak;
+              xs.push(+t.toFixed(2));
+              ys.push(+Math.max(0, E).toFixed(3));
+            }
+            const maxE = Math.max(...ys);
+            return {
+              xs,
+              ys,
+              result: `Optimal study time: <span>${peak} hours</span>\nPeak efficiency score: <span>${maxE.toFixed(1)}</span>\nCalculus: E′(t) = 0 → t = ${peak} hrs is critical point (maximum)`,
+              xlabel: "Study hours (t)",
+              ylabel: "Efficiency score",
+            };
+          },
+        },
+      ];
+
+      function setOptMode(n) {
+        optMode = n;
+        [0, 1, 2].forEach((i) =>
+          $("opt-" + i).classList.toggle("active", i === n),
+        );
+        initOpt();
+      }
+
+      function initOpt() {
+        const sc = optScenarios[optMode];
+        const wrap = $("opt-sliders");
+        wrap.innerHTML = "";
+        sc.sliders.forEach((s) => {
+          wrap.innerHTML += `
+          <div class="slider-row">
+            <label>${s.label}</label>
+            <input type="range" id="${s.id}" min="${s.min}" max="${s.max}" value="${s.val}" step="${s.step}" oninput="runOpt()">
+            <span class="slider-val" id="${s.id}-out">${s.val}</span>
+          </div>`;
+        });
+        runOpt();
+      }
+
+      function runOpt() {
+        const sc = optScenarios[optMode];
+        const vals = sc.sliders.map((s) => {
+          const v = parseFloat($(s.id).value);
+          $(s.id + "-out").textContent = v;
+          return v;
+        });
+        const { xs, ys, result, xlabel, ylabel } = sc.fn(vals);
+        const c = makeChartColors();
+        const maxY = Math.max(...ys),
+          maxIdx = ys.indexOf(maxY);
+
+        if (optChart) optChart.destroy();
+        optChart = new Chart($("opt-chart"), {
+          type: "line",
+          data: {
+            labels: xs,
+            datasets: [
+              {
+                data: ys,
+                borderColor: c.accent,
+                backgroundColor: "rgba(124,106,247,0.08)",
+                borderWidth: 2.5,
+                pointRadius: 0,
+                fill: true,
+                tension: 0.4,
+              },
+              {
+                data: ys.map((y, i) => (i === maxIdx ? y : null)),
+                borderColor: "transparent",
+                backgroundColor: "#fb923c",
+                pointRadius: 8,
+                pointStyle: "circle",
+                showLine: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 200 },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                title: {
+                  display: true,
+                  text: xlabel,
+                  color: c.tick,
+                  font: { family: "'DM Mono'", size: 11 },
+                },
+                ticks: { color: c.tick, font: { size: 10 }, maxTicksLimit: 10 },
+                grid: { color: c.grid },
+              },
+              y: {
+                title: {
+                  display: true,
+                  text: ylabel,
+                  color: c.tick,
+                  font: { family: "'DM Mono'", size: 11 },
+                },
+                ticks: { color: c.tick, font: { size: 10 } },
+                grid: { color: c.grid },
+              },
+            },
+          },
+        });
+        $("opt-result").innerHTML = result.replace(/\n/g, "<br>");
+      }
+
+      // ================================================================
+      // TAB 3: POPULATION GROWTH (unchanged logic)
+      // ================================================================
+      let popChart = null,
+        popMode = "exp",
+        popView = "pop";
+
+      function setPopMode(m) {
+        popMode = m;
+        $("pop-exp").classList.toggle("active", m === "exp");
+        $("pop-log").classList.toggle("active", m === "log");
+        $("pop-k-row").style.display = m === "log" ? "flex" : "none";
+        updatePop();
+      }
+
+      function setPopView(v) {
+        popView = v;
+        $("pop-pill-p").classList.toggle("active", v === "pop");
+        $("pop-pill-d").classList.toggle("active", v === "der");
+        updatePop();
+      }
+
+      function updatePop() {
+        const P0 = parseFloat($("pop-p0").value);
+        const rRaw = parseFloat($("pop-r").value);
+        const r = rRaw / 100;
+        const K = parseFloat($("pop-k").value);
+
+        $("pop-p0-out").textContent = P0.toLocaleString();
+        $("pop-r-out").textContent = r.toFixed(2);
+        $("pop-k-out").textContent = K.toLocaleString();
+
+        const tMax = 50,
+          N = 200,
+          ts = [],
+          pops = [],
+          ders = [];
+        for (let i = 0; i <= N; i++) {
+          const t = (tMax * i) / N;
+          ts.push(t.toFixed(1));
+          if (popMode === "exp") {
+            const P = P0 * Math.exp(r * t);
+            pops.push(+P.toFixed(1));
+            ders.push(+(r * P).toFixed(2));
+          } else {
+            const A = (K - P0) / P0;
+            const P = K / (1 + A * Math.exp(-r * t));
+            const dP = r * P * (1 - P / K);
+            pops.push(+P.toFixed(1));
+            ders.push(+dP.toFixed(2));
+          }
+        }
+
+        const idx10 = Math.round((10 / tMax) * N);
+        const p10 = pops[idx10],
+          d10 = ders[idx10];
+        const doubling = Math.log(2) / r;
+
+        $("pop-at10").textContent =
+          p10 > 1e6
+            ? (p10 / 1e6).toFixed(2) + "M"
+            : Math.round(p10).toLocaleString();
+        $("pop-rate").textContent =
+          d10 > 1000
+            ? (d10 / 1000).toFixed(1) + "k"
+            : Math.round(d10).toLocaleString();
+        $("pop-double").textContent = doubling.toFixed(1);
+
+        const data = popView === "pop" ? pops : ders;
+        const c = makeChartColors();
+
+        const formulas = {
+          exp:
+            popView === "pop"
+              ? `P(t) = P₀·eʳᵗ = ${P0}·e^(${r.toFixed(2)}t)   [exponential growth]`
+              : `P′(t) = dP/dt = r·P(t) = ${r.toFixed(2)}·P(t)   [rate of change is proportional to population]`,
+          log:
+            popView === "pop"
+              ? `P(t) = K / (1 + Ae^(-rt))   where A = (K−P₀)/P₀ = ${((K - P0) / P0).toFixed(2)},  K = ${K.toLocaleString()}`
+              : `P′(t) = r·P·(1 − P/K)   [rate slows as P approaches carrying capacity K]`,
+        };
+        $("pop-formula").textContent = formulas[popMode];
+
+        if (popChart) popChart.destroy();
+        popChart = new Chart($("pop-chart"), {
+          type: "line",
+          data: {
+            labels: ts,
+            datasets: [
+              {
+                data,
+                borderColor: popView === "pop" ? c.accent5 : c.accent2,
+                backgroundColor:
+                  popView === "pop"
+                    ? "rgba(52,211,153,0.07)"
+                    : "rgba(192,132,252,0.07)",
+                borderWidth: 2.5,
+                pointRadius: 0,
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                title: {
+                  display: true,
+                  text: "Time (years)",
+                  color: c.tick,
+                  font: { family: "'DM Mono'", size: 11 },
+                },
+                ticks: { color: c.tick, font: { size: 10 }, maxTicksLimit: 12 },
+                grid: { color: c.grid },
+              },
+              y: {
+                title: {
+                  display: true,
+                  text:
+                    popView === "pop"
+                      ? "Population"
+                      : "Rate of change (people/yr)",
+                  color: c.tick,
+                  font: { family: "'DM Mono'", size: 11 },
+                },
+                ticks: { color: c.tick, font: { size: 10 } },
+                grid: { color: c.grid },
+              },
+            },
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
